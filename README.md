@@ -1,124 +1,64 @@
-# 🛡️ Enterprise SSH Honeypot & Threat Intelligence SOC
+# SSH Honeypot and SOC Dashboard
 
-An enterprise-grade, containerized **Cowrie SSH Honeypot** paired with an automated **Threat Intelligence pipeline**, **AbuseIPDB reputation scoring**, **MITRE ATT&CK mapping**, and an interactive **Streamlit SOC Web Dashboard**.
+A containerized Cowrie honeypot with a Python ingestion pipeline and Streamlit dashboard for defensive security labs. The project collects SSH session telemetry, enriches source addresses, and maps observed activity to MITRE ATT&CK techniques.
 
-Designed for defensive cybersecurity training, threat hunting labs, and botnet telemetry capture.
+## Features
 
----
+- Cowrie SSH emulation with structured event logs.
+- SQLite storage and event ingestion.
+- IP reputation and geolocation enrichment, including AbuseIPDB integration.
+- Rule-based MITRE ATT&CK classification.
+- Streamlit views for session review, activity visualization, and evidence export.
 
-## 🏗️ Architecture
+## Architecture
 
-```
-Internet Attackers / Botnets
-           │ (Port 22)
-           ▼
-    ┌──────────────┐          ┌────────────────────────────────────────┐
-    │ AWS EC2 Host │ ───────> │ Docker Container: cowrie-honeypot       │
-    │              │          │  - Emulated Ubuntu Shell & Fake FS     │
-    │ Host sshd    │          │  - Honey Credentials (userdb.txt)       │
-    │  (Port 22222)│          │  - Structured JSON Logs (cowrie.json)   │
-    └──────────────┘          └───────────────────┬────────────────────┘
-                                                  │ Shared Volume
-                                                  ▼
-                              ┌────────────────────────────────────────┐
-                              │ Docker Container: soc-dashboard        │
-                              │  - Real-time Ingestion Daemon          │
-                              │  - GeoIP & AbuseIPDB Cache Engine      │
-                              │  - MITRE ATT&CK Classifier             │
-                              │  - SQLite Event Database (honeypot.db) │
-                              │  - Streamlit SOC Web UI (Port 8501)    │
-                              └───────────────────┬────────────────────┘
-                                                  │
-                                                  ▼
-                                      http://<EC2-IP>:8501
-                              (Interactive Real-Time SOC Dashboard)
+```text
+Cowrie SSH honeypot
+    -> Shared event logs
+    -> Python ingestion and enrichment
+    -> SQLite event database
+    -> Streamlit SOC dashboard
 ```
 
----
+## Deployment
 
-## ⚡ Quickstart on AWS EC2
+Use a dedicated Linux lab host with Docker and Docker Compose. Review the [student lab guide](docs/student_lab_guide.md), [environment template](.env.example), and [Compose configuration](docker-compose.yml) before deployment.
 
-### 1. Connect to your EC2 Instance
-```bash
-ssh -i <your-key.pem> ubuntu@<EC2-PUBLIC-IP>
-```
-
-### 2. Clone Repository
 ```bash
 git clone https://github.com/venkatvellapalem/ssh-honeypot.git
 cd ssh-honeypot
 ```
 
-### 3. Run Host Hardening & Setup
-This moves the host's real SSH to **Port 22222** (freeing Port 22 for Cowrie) and installs Docker:
+The host setup script changes the management SSH port to `22222` and installs Docker. Review it before running:
+
 ```bash
 sudo bash scripts/setup_host.sh
 ```
 
-> ⚠️ **Verification**: Before closing your terminal, open a second terminal and confirm host management access on port 22222:
-> ```bash
-> ssh -p 22222 -i <your-key.pem> ubuntu@<EC2-PUBLIC-IP>
-> ```
+Keep the current connection open and verify management access from a second terminal before proceeding. Restrict management SSH and dashboard access to trusted addresses.
 
-### 4. Deploy Containers
+After reviewing environment settings and network exposure, deploy with:
+
 ```bash
 ./deploy.sh
 ```
 
-### 5. Access the Web SOC Dashboard
-Open your browser and navigate to:
-```
-http://<EC2-PUBLIC-IP>:8501
-```
+The dashboard uses port `8501`. Cloud deployments also require suitable firewall rules and access controls.
 
----
+## Repository guide
 
-## 🧪 Instant Verification with Attack Simulator
-You don't need to wait for internet botnets to test the system. Run the included simulation script:
-```bash
-python3 test/simulate_attack.py --host 127.0.0.1 --port 22
-```
-This simulates:
-1. Multi-user dictionary brute-force attack (T1110).
-2. Successful authentication via honey-credentials.
-3. System & user discovery commands (`uname -a`, `whoami`, `ps aux`).
-4. Ingress tool download attempt (`curl -O ...`).
-5. Command history cleanup (`history -c`).
+| Path | Purpose |
+| --- | --- |
+| `config/` | Cowrie configuration and lab accounts |
+| `src/` | Dashboard, database, ingestion, enrichment, and mapping |
+| `scripts/` | Host setup and optional AWS deployment tooling |
+| `docs/` | Student lab documentation |
+| `docker-compose.yml` | Container orchestration |
 
-Refresh the dashboard at `http://<EC2-IP>:8501` to immediately observe the live metrics, geolocation pins, credential graphs, and MITRE classifications.
+## Stop the lab
 
----
-
-## 🌐 Exposing to Public Scanners
-When you are ready to capture live botnets:
-1. Go to **AWS Console > EC2 > Security Groups**.
-2. Edit Inbound Rules for your security group:
-   * **Port 22**: Change Source from `My IP` to **`0.0.0.0/0` (Anywhere-IPv4)**.
-   * **Port 22222**: Keep restricted to **`My IP`**.
-   * **Port 8501**: Keep restricted to **`My IP`**.
-
----
-
-## 📊 Features & Threat Intelligence
-
-* **AbuseIPDB Integration**: Real-time reputation scoring (0–100% abuse confidence) with local SQLite caching to protect free-tier API limits.
-* **Geolocation Mapping**: Automatic country, city, ISP, and ASN resolution plotted on an interactive Plotly world map.
-* **MITRE ATT&CK Mapping**: Automated rule-based classification mapping attacker behavior to techniques including:
-  * `T1110` (Brute Force)
-  * `T1078` (Valid Accounts)
-  * `T1082` (System Information Discovery)
-  * `T1033` (System Owner/User Discovery)
-  * `T1105` (Ingress Tool Transfer)
-  * `T1070.003` (Clear Command History)
-  * `T1496` (Resource Hijacking / Crypto mining)
-* **Forensic Session Replay**: Deep-dive session explorer showing exact keystroke-by-keystroke attacker history.
-* **Export Evidence**: One-click CSV downloads for student lab reports.
-
----
-
-## 🛑 Teardown & Decommissioning
-To stop the honeypot and prevent unexpected AWS charges:
 ```bash
 docker compose down
 ```
-In the AWS Console, stop or terminate the EC2 instance when the lab session is complete.
+
+Stop or terminate any cloud instance separately to end compute charges. Reputation services have their own credentials and usage limits. Technique mappings are rule-based classifications and require analyst review.
