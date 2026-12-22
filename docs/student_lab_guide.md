@@ -1,8 +1,8 @@
-# Lab 04: SSH Honeypot & Threat Intelligence — Student Lab Guide
+# Lab 04: SSH Honeypot & Threat Intelligence - Student Lab Guide
 
 **Program**: BCSSL Cybersecurity Internship Program  
 **Track**: Linux / Threat Intelligence / SIEM  
-**Difficulty**: Intermediate–Advanced  
+**Difficulty**: Intermediate-Advanced  
 **Estimated Duration**: 3 Days  
 
 ---

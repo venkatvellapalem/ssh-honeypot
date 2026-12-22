@@ -1,5 +1,5 @@
 """
-SSH Honeypot SOC Dashboard — BCSSL
+SSH Honeypot SOC Dashboard - BCSSL
 """
 
 import json, os, sys, glob
@@ -22,14 +22,15 @@ from src.db import build_time_filter
 load_dotenv()
 DB_PATH = os.getenv("DATABASE_PATH", "data/honeypot.db")
 
-# ── Out-of-scope IPs (internal / company / testing — hidden from dashboard) ──
+# ── Out-of-scope IPs (internal / company / testing - hidden from dashboard) ──
 OUT_OF_SCOPE_IPS = {
-    "192.0.2.20",   # Company network
     "127.0.0.1",      # Loopback
     "10.0.0.0/8",     # Internal (matched below)
     "172.16.0.0/12",  # Docker internal
     "192.168.0.0/16", # LAN
 }
+# Your own public addresses, separated by commas
+OUT_OF_SCOPE_IPS.update(ip.strip() for ip in os.getenv("EXCLUDED_IPS", "").split(",") if ip.strip())
 
 def _is_oot_of_scope(ip: str) -> bool:
     if ip in OUT_OF_SCOPE_IPS:
@@ -52,20 +53,20 @@ _OOS_FILTER_ALL = "1=1"  # no filter
 
 # ── MITRE ATT&CK descriptions (for teaching / learning) ─────────────────────
 MITRE_DESC = {
-    "T1105":    "T1105 — Ingress Tool Transfer (download payloads to victim)",
-    "T1496":    "T1496 — Resource Hijacking (cryptomining on compromised host)",
-    "T1082":    "T1082 — System Info Discovery (uname, cpuinfo, /etc/release)",
-    "T1033":    "T1033 — System Owner/User Discovery (whoami, id)",
-    "T1057":    "T1057 — Process Discovery (ps aux, top, pgrep)",
-    "T1016":    "T1016 — Network Config Discovery (ifconfig, ip addr, netstat)",
-    "T1083":    "T1083 — File & Directory Discovery (ls, find, cat /etc/passwd)",
-    "T1070.003":"T1070.003 — Clear Command History (history -c, unset HISTFILE)",
-    "T1562.001":"T1562.001 — Disable or Modify Tools (iptables -F, ufw disable)",
-    "T1053.003":"T1053.003 — Scheduled Task/Cron (crontab -l, systemctl enable)",
-    "T1222.002":"T1222.002 — Permissions Modification (chmod +x, chmod 777)",
-    "T1059.004":"T1059.004 — Unix Shell Execution (bash, sh, python -c)",
-    "T1078":    "T1078 — Valid Accounts (authenticated with stolen/weak creds)",
-    "T1110":    "T1110 — Brute Force (dictionary password attack)",
+    "T1105":    "T1105 - Ingress Tool Transfer (download payloads to victim)",
+    "T1496":    "T1496 - Resource Hijacking (cryptomining on compromised host)",
+    "T1082":    "T1082 - System Info Discovery (uname, cpuinfo, /etc/release)",
+    "T1033":    "T1033 - System Owner/User Discovery (whoami, id)",
+    "T1057":    "T1057 - Process Discovery (ps aux, top, pgrep)",
+    "T1016":    "T1016 - Network Config Discovery (ifconfig, ip addr, netstat)",
+    "T1083":    "T1083 - File & Directory Discovery (ls, find, cat /etc/passwd)",
+    "T1070.003":"T1070.003 - Clear Command History (history -c, unset HISTFILE)",
+    "T1562.001":"T1562.001 - Disable or Modify Tools (iptables -F, ufw disable)",
+    "T1053.003":"T1053.003 - Scheduled Task/Cron (crontab -l, systemctl enable)",
+    "T1222.002":"T1222.002 - Permissions Modification (chmod +x, chmod 777)",
+    "T1059.004":"T1059.004 - Unix Shell Execution (bash, sh, python -c)",
+    "T1078":    "T1078 - Valid Accounts (authenticated with stolen/weak creds)",
+    "T1110":    "T1110 - Brute Force (dictionary password attack)",
 }
 
 
@@ -113,7 +114,7 @@ st.markdown("""
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 { font-size:.7rem!important; font-weight:600!important; text-transform:uppercase!important; letter-spacing:.1em!important; color:var(--muted)!important; margin-top:1.2rem!important; margin-bottom:.4rem!important; }
 h2, .stMarkdown h2 { font-size:1rem!important; font-weight:700!important; color:var(--text)!important; padding-bottom:.5rem; border-bottom:1px solid var(--border); margin-bottom:1rem!important; }
 
-/* KPI metrics — prevent truncation */
+/* KPI metrics - prevent truncation */
 [data-testid="stMetric"] { background:var(--card)!important; border:1px solid var(--border)!important; border-radius:10px!important; padding:12px 14px!important; min-width:0!important; overflow:visible!important; }
 [data-testid="stMetric"] label { font-size:.65rem!important; font-weight:600!important; text-transform:uppercase!important; letter-spacing:.08em!important; color:var(--muted)!important; white-space:nowrap!important; }
 [data-testid="stMetric"] [data-testid="stMetricValue"] { font-size:1.5rem!important; font-weight:800!important; font-family:'JetBrains Mono',monospace!important; white-space:nowrap!important; overflow:visible!important; }
@@ -127,7 +128,7 @@ h2, .stMarkdown h2 { font-size:1rem!important; font-weight:700!important; color:
 /* Dataframe */
 [data-testid="stDataFrame"] { border:1px solid var(--border)!important; border-radius:8px!important; }
 
-/* Selectbox & inputs — polished */
+/* Selectbox & inputs - polished */
 [data-baseweb="select"]>div { background:var(--surface)!important; border-color:var(--border)!important; border-radius:8px!important; border-width:1px!important; }
 [data-baseweb="select"]:hover>div { border-color:#2a2a35!important; }
 [data-baseweb="select"] [data-baseweb="popover"] { background:var(--card)!important; border:1px solid var(--border)!important; border-radius:8px!important; }
@@ -184,7 +185,7 @@ details { border:1px solid var(--border)!important; border-radius:8px!important;
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
-def clean_val(val, fallback="—"):
+def clean_val(val, fallback="-"):
     if val is None: return fallback
     try:
         if pd.isna(val): return fallback
@@ -277,7 +278,7 @@ try:
     _ip = urllib.request.urlopen("http://169.254.169.254/latest/meta-data/public-ipv4", timeout=1).read().decode()
 except:
     try: _ip = urllib.request.urlopen("https://ifconfig.me", timeout=3).read().decode().strip()
-    except: _ip = "—"
+    except: _ip = "-"
 st.sidebar.code(f"Trap  {_ip}:22\nSSH   {_ip}:22222\nSOC   {_ip}:8501", language=None)
 
 st.sidebar.markdown("### Intel Sources")
@@ -287,7 +288,7 @@ st.sidebar.markdown("- GeoIP: ip-api.com")
 st.sidebar.markdown("- Clock: IST (UTC+5:30)")
 
 
-# ── SQL filters — always exclude out-of-scope IPs ────────────────────────────
+# ── SQL filters - always exclude out-of-scope IPs ────────────────────────────
 time_sql, time_params = build_time_filter(time_range, col_name="start_time")
 
 dw, dp = [], list(time_params)
@@ -319,7 +320,7 @@ with h1: st.markdown("## SSH Honeypot SOC")
 with h2: st.markdown('<div style="text-align:right;padding-top:6px"><span class="status-pill status-live">Port 22 Active</span></div>', unsafe_allow_html=True)
 
 
-# ── KPI Row — 6 columns to prevent truncation ────────────────────────────────
+# ── KPI Row - 6 columns to prevent truncation ────────────────────────────────
 cur = conn.cursor()
 try:
     _ts = cur.execute(f"SELECT count(*) FROM sessions s {cwhere}", dp).fetchone()[0]
@@ -602,11 +603,11 @@ with mc1:
         st.plotly_chart(fig, use_container_width=True)
         # MITRE dropdown with ID + description
         _ml = ["Filter by MITRE technique..."] + [
-            f"{r['mitre_id']}  —  {r['mitre_technique']}" for _, r in mitre_df.iterrows()
+            f"{r['mitre_id']}  -  {r['mitre_technique']}" for _, r in mitre_df.iterrows()
         ]
         _ms = st.selectbox("MITRE filter", _ml, index=0, key="mitre_dd", label_visibility="collapsed")
         if _ms != "Filter by MITRE technique...":
-            _mid = _ms.split("  —  ")[0].strip()
+            _mid = _ms.split("  -  ")[0].strip()
             if _mid != st.session_state["drilldown_mitre"]:
                 st.session_state["drilldown_mitre"] = _mid; st.rerun()
     else: st.info("No MITRE data.")

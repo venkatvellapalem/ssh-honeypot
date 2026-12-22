@@ -1,5 +1,5 @@
 """
-SSH Honeypot — Event Log Explorer
+SSH Honeypot - Event Log Explorer
 Full forensic event viewer with time filtering, category search, and raw JSON inspection.
 """
 
@@ -162,7 +162,7 @@ wsql = ("WHERE " + " AND ".join(where)) if where else ""
 df = pd.read_sql_query(f"""
     SELECT id, COALESCE(timestamp_ist, timestamp) as ts,
            COALESCE(event_category, event_id) as cat,
-           COALESCE(ip, '—') as ip, session_id as sid,
+           COALESCE(ip, '-') as ip, session_id as sid,
            COALESCE(summary, event_id) as summary,
            event_id, raw_json
     FROM raw_logs {wsql} ORDER BY id DESC LIMIT 300

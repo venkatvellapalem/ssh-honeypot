@@ -1,5 +1,5 @@
 """
-SSH Honeypot — Documentation
+SSH Honeypot - Documentation
 Clean reference for architecture, logs, MITRE ATT&CK, and system internals.
 """
 
@@ -34,7 +34,7 @@ except: _fi = None; _si = None
 
 st.set_page_config(page_title="Documentation · SSH Honeypot SOC", page_icon=_fi or ":book:", layout="wide", initial_sidebar_state="expanded")
 
-# ── Theme — matches main dashboard ───────────────────────────────────────────
+# ── Theme - matches main dashboard ───────────────────────────────────────────
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -130,7 +130,7 @@ st.sidebar.markdown("[Logs](/logs)")
 
 
 # ── Header ────────────────────────────────────────────────────────────────────
-st.markdown("# SSH Honeypot SOC — Documentation")
+st.markdown("# SSH Honeypot SOC - Documentation")
 st.markdown("Reference guide for the Cowrie-based SSH honeypot, threat intelligence pipeline, and SOC dashboard.")
 st.divider()
 
@@ -162,7 +162,7 @@ st.markdown("## Architecture")
 st.markdown("""
 <div class="arch-box">
     <div class="ab-title">Internet Attackers / Botnets</div>
-    <div class="ab-desc">Port 22 open to 0.0.0.0 — scanners discover and attack within minutes</div>
+    <div class="ab-desc">Port 22 open to 0.0.0.0 - scanners discover and attack within minutes</div>
 </div>
 <div class="arch-arrow">↓</div>
 <div class="arch-box">
@@ -182,7 +182,7 @@ st.markdown("""
 <div class="arch-arrow">↓ Queries</div>
 <div class="arch-box">
     <div class="ab-title">Streamlit SOC Dashboard</div>
-    <div class="ab-desc">Port 8501 — threat map, credential analysis, MITRE classification, session replay</div>
+    <div class="ab-desc">Port 8501 - threat map, credential analysis, MITRE classification, session replay</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -303,7 +303,7 @@ for tid, name, tactic, desc in techniques:
 <div class="mitre-item">
     <div class="mi-id">{tid}</div>
     <div class="mi-name">{name}</div>
-    <div class="mi-desc">{tactic} — {desc}</div>
+    <div class="mi-desc">{tactic} - {desc}</div>
 </div>
 """, unsafe_allow_html=True)
 st.markdown('</div>', unsafe_allow_html=True)

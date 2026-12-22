@@ -15,11 +15,12 @@ REGION = "ap-south-2"
 AMI_ID = "ami-03f1d2b3639314198"  # Ubuntu 24.04 LTS Noble in ap-south-2
 INSTANCE_TYPE = "c7i-flex.large"
 KEY_NAME = "ssh-honeypot"
-SECURITY_GROUP_ID = "redacted"
-SUBNET_ID = "redacted"
-ELASTIC_IP_ALLOC_ID = "redacted"
-ELASTIC_IP = "192.0.2.30"
-# Read API key from environment — never hardcode secrets
+# Set these to resources in your own AWS account.
+SECURITY_GROUP_ID = os.environ["AWS_SECURITY_GROUP_ID"]
+SUBNET_ID = os.environ["AWS_SUBNET_ID"]
+ELASTIC_IP_ALLOC_ID = os.environ["AWS_EIP_ALLOCATION_ID"]
+ELASTIC_IP = os.environ["AWS_ELASTIC_IP"]
+# Read API key from environment - never hardcode secrets
 ABUSEIPDB_KEY = os.environ.get("ABUSEIPDB_API_KEY", "")
 
 USER_DATA_SCRIPT = f"""#!/bin/bash
@@ -149,7 +150,7 @@ def main():
     running_waiter.wait(InstanceIds=[new_instance_id])
     print("[+] Instance is running!")
 
-    # 4. Associate Elastic IP 192.0.2.30
+    # 4. Associate the Elastic IP
     print(f"[*] Associating Elastic IP {ELASTIC_IP} ({ELASTIC_IP_ALLOC_ID}) to {new_instance_id}...")
     assoc_res = ec2.associate_address(
         AllocationId=ELASTIC_IP_ALLOC_ID,

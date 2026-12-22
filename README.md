@@ -1,6 +1,17 @@
+<div align="center">
+
 # SSH Honeypot and SOC Dashboard
 
-A containerized Cowrie honeypot with a Python ingestion pipeline and Streamlit dashboard for defensive security labs. The project collects SSH session telemetry, enriches source addresses, and maps observed activity to MITRE ATT&CK techniques.
+A Cowrie SSH honeypot that records attacker sessions, enriches them, and shows them in a live dashboard.
+
+[![Last commit](https://img.shields.io/github/last-commit/venkatvellapalem/ssh-honeypot?style=flat-square&color=2463EB)](https://github.com/venkatvellapalem/ssh-honeypot/commits/main)
+
+![Cowrie](https://img.shields.io/badge/Cowrie-5B4636?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-D93A3A?style=flat-square&logo=streamlit&logoColor=white) ![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-0F5E8C?style=flat-square&logo=sqlite&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-1D7FC4?style=flat-square&logo=docker&logoColor=white) ![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-A3341F?style=flat-square)
+
+<a href="#deployment"><img src="https://img.shields.io/badge/Deployment-2463EB?style=for-the-badge" alt="Deployment" height="28"></a>
+<a href="docs/student_lab_guide.md"><img src="https://img.shields.io/badge/Student%20lab%20guide-14243D?style=for-the-badge" alt="Student lab guide" height="28"></a>
+
+</div>
 
 ## Features
 
@@ -12,12 +23,13 @@ A containerized Cowrie honeypot with a Python ingestion pipeline and Streamlit d
 
 ## Architecture
 
-```text
-Cowrie SSH honeypot
-    -> Shared event logs
-    -> Python ingestion and enrichment
-    -> SQLite event database
-    -> Streamlit SOC dashboard
+```mermaid
+flowchart LR
+  A["Attacker"] --> C["Cowrie SSH honeypot"]
+  C --> L["Event logs"]
+  L --> P["Ingestion and enrichment"]
+  P --> D[("SQLite")]
+  D --> S["Streamlit dashboard"]
 ```
 
 ## Deployment
@@ -43,7 +55,7 @@ After reviewing environment settings and network exposure, deploy with:
 ./deploy.sh
 ```
 
-The dashboard uses port `8501`. Cloud deployments also require suitable firewall rules and access controls.
+The dashboard uses port `8501`. Set `EXCLUDED_IPS` to hide your own public addresses from it. The optional AWS script reads your security group, subnet, and Elastic IP from `AWS_*` environment variables, listed at the top of [`aws_deploy.py`](scripts/aws_deploy.py). Cloud deployments also require suitable firewall rules and access controls.
 
 ## Repository guide
 

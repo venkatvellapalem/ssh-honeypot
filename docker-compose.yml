@@ -34,6 +34,7 @@ services:
       - COWRIE_JSON_PATH=/cowrie/var/log/cowrie/cowrie.json
       - DATABASE_PATH=/app/data/honeypot.db
       - GEOIP_CACHE_TTL_HOURS=24
+      - EXCLUDED_IPS=${EXCLUDED_IPS:-}
     depends_on:
       - cowrie
     networks:

@@ -1,4 +1,4 @@
-# Single portable container — Cowrie + SOC Dashboard in one image.
+# Single portable container - Cowrie + SOC Dashboard in one image.
 # Use this for on-prem deployment or demo environments.
 #
 # Build:  docker compose -f docker-compose-combined.yml build
@@ -25,6 +25,7 @@ services:
       - COWRIE_JSON_PATH=/opt/cowrie/cowrie-git/var/log/cowrie/cowrie.json
       - DATABASE_PATH=/app/data/honeypot.db
       - GEOIP_CACHE_TTL_HOURS=24
+      - EXCLUDED_IPS=${EXCLUDED_IPS:-}
 
 volumes:
   cowrie-var:
